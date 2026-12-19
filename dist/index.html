@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4a9cb0">
+<title>Лагуна · Живой аквариум</title>
+<link rel="preload" href="./art/specimens.webp" as="image">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body,main{height:100%;width:100%;margin:0;overflow:hidden;background:linear-gradient(#69b7f9,#278265 68%,#18383e);color:white;user-select:none;-webkit-user-select:none;touch-action:none}
+main{position:fixed;inset:0;isolation:isolate;background:#000}canvas,#poster,#reef,#water-light{position:absolute;inset:0;height:100%;width:100%;display:block;pointer-events:none}
+#water-light{background:linear-gradient(#6db5fc 0%,#5ba8d5 14%,#4a95a6 32.4%,#3c8885 44%,#2f7e68 55.6%,#257450 65%,#215840 100%);will-change:opacity}
+#reef{will-change:opacity}
+#poster{object-fit:fill;z-index:2}#poster[hidden]{display:none}
+nav{display:flex;position:fixed;z-index:3;right:max(17px,env(safe-area-inset-right));bottom:max(15px,env(safe-area-inset-bottom));padding:4px;gap:2px;background:#082a3f70;border:1px solid #e6ffff44;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:29px;opacity:0;transition:opacity .32s ease;pointer-events:none}
+nav.visible,nav:focus-within{opacity:1;pointer-events:auto}
+button{color:#fff;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer;width:44px;height:44px;padding:0;transition:background .16s}
+button:hover,button:focus-visible{background:#e2faff36}button:focus-visible{outline:2px solid white}
+button:active{background:#e2faff55}svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+[hidden],button[aria-pressed=false] svg:nth-child(2),button[aria-pressed=true] svg:first-child{display:none}
+#notice{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:#143244dd;padding:12px 16px;border-radius:16px;font:16px system-ui;z-index:5}
+</style>
+</head>
+<body>
+<main id="tank" aria-label="Морской аквариум. Нажмите на воду, чтобы покормить рыбок.">
+  <div id="water-light" aria-hidden="true"></div>
+  <img id="reef" src="./art/reef-1920.webp" srcset="./art/reef-1920.webp 1920w, ./art/reef-3840.webp 3840w"
+       sizes="(max-aspect-ratio: 16/9) 177.78vh, 100vw" fetchpriority="high" alt="">
+  <img id="poster" src="./art/preview.webp" alt="Тропические рыбки среди кораллов">
+</main>
+<nav aria-label="Управление аквариумом">
+  <button id="pause" aria-label="Пауза" title="Пауза" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z" fill="currentColor"/></svg>
+  </button>
+  <button id="full" aria-pressed="false" aria-label="Во весь экран" title="Во весь экран">
+    <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg>
+  </button>
+</nav>
+<div id="notice" hidden></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
