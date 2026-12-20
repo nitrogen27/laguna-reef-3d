@@ -1,3 +1,4 @@
+import {hinge,skin} from './contact.js';
 import * as T from './lib/three.module.min.js';
 import {species,atlasWidth,atlasHeight} from './species.js';
 
@@ -92,6 +93,7 @@ function geometry(sp) {
   geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
   geo.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
   geo.setAttribute('detail',new T.Float32BufferAttribute(details,4));
+  geo.setAttribute('tissue',new T.BufferAttribute(new Float32Array(positions.length/3),1));
   geo.setIndex(indices); geo.computeVertexNormals();
   // Collapse the texture seam at the snout into a smooth forward-facing cap.
   const norm=geo.attributes.normal,pos=geo.attributes.position;
@@ -119,15 +121,16 @@ export function swimFrames(fish,rig) {
 
 const vs=`
   attribute vec4 detail;
+  attribute float tissue;
   uniform vec4 rig[65];
   uniform float phase, root;
-  varying float station, heightAtBite;
+  varying float station, heightAtBite, surfaceMark;
   varying vec2 vUV;
   varying vec3 vNorm, vWorld, vView;
   varying vec4 vPart;
   void main(){
     float u=clamp(position.x+.44,0.,.99999);
-    station=u; heightAtBite=position.y;
+    surfaceMark=tissue; station=u; heightAtBite=position.y;
     float h=u*64.;
     int j=int(h);
     vec4 r=mix(rig[j],rig[j+1],fract(h));
@@ -159,7 +162,7 @@ const fs=`
   uniform sampler2D paint;
   uniform float clock, distanceMist, cut;
   uniform vec3 tint;
-  varying float station, heightAtBite;
+  varying float station, heightAtBite, surfaceMark;
   varying vec2 vUV;
   varying vec3 vNorm,vWorld,vView;
   varying vec4 vPart;
@@ -200,6 +203,9 @@ const fs=`
                            vWorld.x*3.2+vWorld.z+clock*1.4);
     c+=pow(wave,6.)*vec3(.034,.056,.067)*max(n.y+.24,0.);
     c=mix(c,vec3(.024,.51,.73),distanceMist);
+    if(surfaceMark< -1.32)discard;
+    if(surfaceMark<0.)c=mix(c,vec3(.48,.042,.054),smoothstep(0.,1.,-surfaceMark));
+    if(surfaceMark>0.)c=mix(c,vec3(.105,.022,.032),smoothstep(.05,.46,surfaceMark));
     gl_FragColor=vec4(c,opacity);
   }`;
 export function makeFish(fish, paint) {
@@ -219,6 +225,7 @@ export function makeFish(fish, paint) {
   mesh.rotation.order='YXZ';
   mesh.frustumCulled=false;
   fish.mesh=mesh; fish.rig=rig;
+  if(fish.hunter)hinge(fish);
   return mesh;
 }
 export function pose(f,time) {
@@ -230,5 +237,6 @@ export function pose(f,time) {
   u.clock.value=time;
   u.cut.value=(f.tail?1:-1)*(f.eatenPart||0);
   u.distanceMist.value=.005+clamp((1.8-f.z)/4)*.045;
+  skin(f,time);
   swimFrames(f,f.rig);
 }

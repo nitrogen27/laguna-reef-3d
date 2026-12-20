@@ -1,3 +1,4 @@
+import {settle,patrol} from './refuge.js';
 import {escape,intercept} from './panic.js';
 import {disperse} from './plume.js';
 import {spawn,hunting,struggle} from './hunt.js';
@@ -65,7 +66,7 @@ export class Aquarium {
     // the whole aquarium to an already crowded location.
     const spread=min(.7*this.scale,1.35*this.aspect);
     const center=clamp(x,-this.aspect*4.4+spread,this.aspect*4.4-spread);
-    const group=this.fish.filter(f=>!f.hunter&&!f.bitten).sort((a,b)=>
+    const group=this.fish.filter(f=>!f.hunter&&!f.bitten&&!f.hidden).sort((a,b)=>
       hypot(x-a.x,y-a.y,a.z*.7)-hypot(x-b.x,y-b.y,b.z*.7)).slice(0,2);
     group.sort((a,b)=>a.x-b.x);
     for(const f of this.fish)f.food=null;
@@ -91,12 +92,13 @@ export class Aquarium {
     }
     this.food=this.food.filter(p=>!p.eaten);
     if(this.fish.some(f=>f.hunter)){
-      hunting(this);
+      hunting(this,dt);
       if(this.fish.some(f=>!f.screen || f.born===time))placeSchool(this.fish,time,this.aspect,CAMERA_Z);
     }
     planPasses(this.fish,CAMERA_Z);
     for(const f of this.fish) {
       if(f.bitten)continue;
+      if(f.hidden){settle(f,this,dt);continue}
       if(f.held){
         const t=time-f.held.grab;
         f.pitch=f.basePitch+.09*sin(t*12);
@@ -143,6 +145,8 @@ export class Aquarium {
       if(f.prey){
         [dx,dy,dz]=intercept(this,f);
         if(abs(dx)>.22)f.dir=Math.sign(dx);
+      }else if(f.search){
+        [dx,dy,dz]=patrol(f,this);
       }else if(f.flee){
         [dx,dy,dz]=escape(this,f,boundary,H,random);
       }else if(f.cover>time){
@@ -175,6 +179,7 @@ export class Aquarium {
       const gait=.91+.19*sin(.85*t)+.105*sin(1.65*t+.63);
       let vel=f.speed*gait*(narrow?.78:1);
       if(f.food)vel=min(1.48,max(.56,hypot(dx,dy,dz)*.95))*(narrow?.86:1);
+      if(f.search)vel=2.3*this.scale;
       if(f.cover>time)vel=.18;
       if(f.flee){
         const sprint=(burst?6.95:3.72)*this.scale*(.94+.12*sin(t*4.2));
@@ -183,6 +188,7 @@ export class Aquarium {
       if(f.prey)vel=(lunge?9.7:f.recover>time?4.15:6.1)*this.scale;
       else vel*=1-(f.flee?.22:.50)*f.brake;
       if(abs(error)>1.11)vel*=closeToWall?.56:.7;
+      if(f.injury)vel*=1-f.injury;
       f.vel=follow(f.vel,vel,urgent?14:3.8,dt);
       f.thrust=follow(f.thrust,clamp(.37+.54*f.vel+.085*abs(f.turn),.48,1.24),3.7,dt);
       f.phase+=dt*(4.15+f.vel*4.25+abs(f.turn)*.59)*f.cadence;

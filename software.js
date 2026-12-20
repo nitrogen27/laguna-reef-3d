@@ -67,6 +67,7 @@ function drawModel(f,g,buffer,depth,pixels,source){
   const W=endX-ox,H=endY-oy,stride=buffer.canvas.width;
   if(W<=0 || H<=0 || W>stride || H>stride)return;
   const {verts:v,part,index}=f.raster;
+  const tissue=f.mesh.geometry.attributes.tissue.array;
   const out=pixels.data,tex=source.data,tw=source.width;
   depth.fill(-20,0,stride*H);out.fill(0,0,stride*H*4);
   const mist=f.mesh.material.uniforms.distanceMist.value;
@@ -92,6 +93,8 @@ function drawModel(f,g,buffer,depth,pixels,source){
         const height=pos[index[i]*3+1]*A+pos[index[i+1]*3+1]*B+pos[index[i+2]*3+1]*C;
         if((f.tail?1-u:u)+.055*sin(18*abs(height))+.014*sin(y*.28)<f.eatenPart)continue;
       }
+      const mark=(f.hunter||f.wounds?.length)?tissue[index[i]]*A+tissue[index[i+1]]*B+tissue[index[i+2]]*C:0;
+      if(mark< -1.32)continue;
       const U=v[a+3]*A+v[b+3]*B+v[c+3]*C,V=v[a+4]*A+v[b+4]*B+v[c+4]*C;
       const ix=floor(U),iy=floor(V),fx=U-ix,fy=V-iy;
       const src=(iy*tw+ix)*4,below=src+tw*4;
@@ -112,6 +115,12 @@ function drawModel(f,g,buffer,depth,pixels,source){
         out[dst+1]=green*light+.93*shine+mist*130;
         out[dst+2]=blue*light+shine+mist*185;
         out[dst+3]=min(255,(alpha-60)*2.1);
+      }
+      if(mark){
+        const mix=clamp(mark<0?-mark:(mark-.05)/.41,0,1);
+        out[dst]+=( (mark<0?122:27)-out[dst])*mix;
+        out[dst+1]+=((mark<0?11:6)-out[dst+1])*mix;
+        out[dst+2]+=((mark<0?14:8)-out[dst+2])*mix;
       }
       depth[idx]=z;
     }
