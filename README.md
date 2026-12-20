@@ -19,7 +19,7 @@ Move the pointer or tap the screen to reveal the controls. Fullscreen depends on
 
 ## Predator mode
 
-The reef starts with eight peaceful fish. Add up to three piranhas. Each picks a separate target, accelerates and lunges when it gets within reach. Nearby fish bend and accelerate away, sometimes diving behind the right coral. A glancing bite lets the fish escape after 0.32 seconds with a fading trail of blood. A firm grip triggers a 2.65-second struggle with four feeding pulls. The hunter rests for four seconds. Until its previous catch returns, further bites by the same hunter always slip free. Its prey returns after 12 seconds near a clear edge of the tank and has six seconds of protection. Pausing freezes all timers. Reload to return to the peaceful reef.
+The reef starts with eight peaceful fish. Add up to three piranhas. Each picks a separate target, accelerates and lunges when it gets within reach. An alarm spreads across the entire school. Fish sprint, weave, bank away from the glass and dive behind the right coral. Piranhas lead moving targets and briefly commit to a lunge, allowing the prey to dodge. Each fish calms at its own rate when the hunt ends. With no piranhas the original swimming and feeding routines are unchanged. A glancing bite lets the fish escape after 0.32 seconds with a fading trail of blood. A firm grip triggers a 2.65-second struggle with four feeding pulls. The hunter rests for four seconds. Until its previous catch returns, further bites by the same hunter always slip free. Its prey returns after 12 seconds near a clear edge of the tank and has six seconds of protection. Pausing freezes all timers. Reload to return to the peaceful reef.
 
 ## Screenshots
 
