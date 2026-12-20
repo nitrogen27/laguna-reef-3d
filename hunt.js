@@ -1,3 +1,4 @@
+import {alarm,scatter} from './panic.js';
 // Timers are measured in simulation seconds, so pause also freezes the hunt.
 export const RETURN_DELAY=12, MAX_HUNTERS=3;
 const {sin,cos,hypot,min,max,PI}=Math;
@@ -15,6 +16,7 @@ export function spawn(tank,u,v){
     cooldown:0,food:null,prey:null,ready:tank.time+.82,born:tank.time};
   tank.mount(h);
   tank.fish.push(h);
+  alarm(tank,h);
   tank.ripples.push({x:h.x,y:h.y,age:0});
   tank.update(0);
   return true;
@@ -97,20 +99,15 @@ export function hunting(tank){
       const available=tank.fish.filter(f=>!f.hunter&&!f.bitten&&!(f.safe>now)&&
         !hunters.some(other=>other.prey===f));
       h.prey=available.sort((a,b)=>distance(a,h)-distance(b,h))[0]||null;
-      h.deadline=now+5;
+      h.deadline=now+3.9;
+      h.lockUntil=0;
+      if(h.prey)alarm(tank,h);
     }
     const b=h.prey;
     if(!b)continue;
-    for(const f of tank.fish){
-      if(f.hunter||f.bitten||f.cover>now)continue;
-      if(distance(h,f)<tank.scale*(b===f?5:3.1) &&
-        (!f.flee || distance(h,f)<=distance(f.flee,f))){
-        if(!f.flee)f.burst=now+.33;
-        f.flee=f.threat=h;f.panic=now+.78;f.food=null;
-      }
-    }
     bite(h,b,now,tank.roll||Math.random);
   }
+  scatter(tank,hunters);
 }
 
 // Lock the contact point to the moving jaw. Advance the cut in four pulls.
