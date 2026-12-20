@@ -121,11 +121,13 @@ const vs=`
   attribute vec4 detail;
   uniform vec4 rig[65];
   uniform float phase, root;
+  varying float station, heightAtBite;
   varying vec2 vUV;
   varying vec3 vNorm, vWorld, vView;
   varying vec4 vPart;
   void main(){
     float u=clamp(position.x+.44,0.,.99999);
+    station=u; heightAtBite=position.y;
     float h=u*64.;
     int j=int(h);
     vec4 r=mix(rig[j],rig[j+1],fract(h));
@@ -155,12 +157,17 @@ const vs=`
   }`;
 const fs=`
   uniform sampler2D paint;
-  uniform float clock, distanceMist;
+  uniform float clock, distanceMist, cut;
   uniform vec3 tint;
+  varying float station, heightAtBite;
   varying vec2 vUV;
   varying vec3 vNorm,vWorld,vView;
   varying vec4 vPart;
   void main(){
+    if(cut!=0.){
+      float edge=(cut>0.?1.-station:station)-abs(cut)+.014*sin(vUV.y*325.)+.055*sin(18.*abs(heightAtBite));
+      if(edge<0.) discard;
+    }
     vec4 tex=texture2D(paint,vUV);
     float feather=max(.10,fwidth(tex.a)*.57);
     if(tex.a<.08) discard;
@@ -203,7 +210,7 @@ export function makeFish(fish, paint) {
       rig:{value:rig}, phase:{value:0}, paint:{value:paint}, clock:{value:0},
       tint:{value:new T.Color(sp.fin[6]).convertLinearToSRGB()},
       root:{value:(sp.root-sp.body[0][0])/(sp.box[2]-sp.body[0][0])},
-      distanceMist:{value:0}
+      cut:{value:0},distanceMist:{value:0}
     },
     vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:true
   });
@@ -221,6 +228,7 @@ export function pose(f,time) {
   m.scale.setScalar(f.length);
   u.phase.value=f.phase;
   u.clock.value=time;
+  u.cut.value=(f.tail?1:-1)*(f.eatenPart||0);
   u.distanceMist.value=.005+clamp((1.8-f.z)/4)*.045;
   swimFrames(f,f.rig);
 }

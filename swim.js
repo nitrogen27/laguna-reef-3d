@@ -1,4 +1,5 @@
-import {spawn,hunting,driftToMouth} from './hunt.js';
+import {disperse} from './plume.js';
+import {spawn,hunting,struggle} from './hunt.js';
 import {species} from './species.js';
 import {planPasses,placeSchool} from './passing.js';
 const {sin,cos,PI,abs,min,max,hypot,atan2,exp}=Math;
@@ -36,7 +37,7 @@ export class Aquarium {
       drift:random()*2*PI, cadence:1.04+random()*.2, next:0,targetZ:type===7?-1.28:(random()-.5)*2,
       targetY:lane, food:null,cooldown:0, retreat:0
     }));
-    this.absent=[];this.food=[]; this.ripples=[]; this.time=0;
+    this.dye=[];this.absent=[];this.food=[]; this.ripples=[]; this.time=0;
   }
   resize(aspect,first=false) {
     const old=this.aspect; this.aspect=aspect;
@@ -52,7 +53,7 @@ export class Aquarium {
         f.targetY=f.type===7 ? (mobile ? .59 : .215) : v; f.next=f.type===7 ? 5.4 : 1.5+random()*3.25;
       } else f.x*=aspect/old;
     }
-    for(const p of [...this.food,...this.ripples])p.x*=aspect/old;
+    for(const p of [...this.dye,...this.food,...this.ripples])p.x*=aspect/old;
   }
   addPiranha(u,v){return spawn(this,u,v)}
   feed(u,v) {
@@ -94,7 +95,13 @@ export class Aquarium {
     }
     planPasses(this.fish,CAMERA_Z);
     for(const f of this.fish) {
-      if(f.bitten){driftToMouth(f,dt);continue}
+      if(f.bitten)continue;
+      if(f.held){
+        const t=time-f.held.grab;
+        f.pitch=f.basePitch+.09*sin(t*12);
+        f.phase+=dt*15;f.thrust=.85;f.bank=.08*sin(t*19);
+        continue;
+      }
       f.cooldown-=dt;
       const t=time+f.drift;
       const H=halfH(f.z), W=H*aspect;
@@ -103,7 +110,7 @@ export class Aquarium {
       const mouthX=f.x-cos(f.yaw)*f.length*.43, mouthY=f.y+sin(f.pitch)*f.length*.43;
       const mouthZ=f.z+sin(f.yaw)*f.length*.43;
       if(f.food?.eaten) f.food=null;
-      if(!f.hunter && this.food.length && f.cooldown<0){
+      if(!f.hunter && !f.flee && this.food.length && f.cooldown<0){
         let near=Infinity,item;
         for(const p of this.food) {
           if(p.eaten)continue;
@@ -130,6 +137,8 @@ export class Aquarium {
       let dx=f.dir*max(1.35,min(6,boundary-f.dir*f.x+.51));
       let dy=((1-2*f.targetY)*H+.27*sin(.66*t)+.18*cos(t*.92)-f.y);
       let dz=f.targetZ-f.z+.27*sin(.51*t);
+      const burst=f.flee && f.burst>time;
+      const urgent=f.flee||f.prey;
       if(f.prey){
         dx=f.prey.x-f.x;dy=f.prey.y-f.y;dz=f.prey.z-f.z;
         if(abs(dx)>.22)f.dir=Math.sign(dx);
@@ -140,6 +149,11 @@ export class Aquarium {
         dx=1.65*f.dir;
         dy=f.y-f.flee.y+(f.y>f.flee.y?.49:-.49);
         dz=f.z-f.flee.z;
+        if(!burst && f.x>0 && f.flee.x<f.x && f.y<2){
+          dx=aspect*3.88-f.x;dy=-1.38-f.y;dz=-2.65-f.z;
+        }else if(abs(f.y)>H*.68)dy=-f.y*.65;
+      }else if(f.cover>time){
+        dx=-1;dy=.5;dz=1;
       }else if(f.food){
         dx=f.food.x-f.x;dy=f.food.y-f.y;dz=f.food.z-f.z;
         if(abs(dx)>.55)f.dir=Math.sign(dx);
@@ -155,23 +169,24 @@ export class Aquarium {
       // Commit to one side during the initial half of a U-turn.
       if(abs(error)>2.38 && abs(f.turn)>.61 && f.turn*error<0)
         error+=Math.sign(f.turn)*PI*2;
-      const maxTurn=f.prey?3.6:f.flee?2.7:(f.food?2.45:narrow?2.02:1.81)*(1.04+(2-f.size)*.27);
-      f.turn=follow(f.turn,clamp(error*2.68,-maxTurn,maxTurn),6.9,dt);
+      const maxTurn=f.prey?6.6:f.flee?8:(f.food?2.45:narrow?2.02:1.81)*(1.04+(2-f.size)*.27);
+      f.turn=follow(f.turn,clamp(error*(urgent?6:2.68),-maxTurn,maxTurn),urgent?14:6.9,dt);
       f.yaw=wrap(f.yaw+f.turn*dt);
-      const pitchMax=f.prey?1.14:f.flee?.77:f.food ? .79 : .46;
+      const pitchMax=f.prey?1.29:f.flee?1.12:f.food ? .79 : .46;
       if(f.y>H*.77)climb=min(climb,-.34);
       if(f.y< -H*.787)climb=max(climb,.38);
-      f.pitch=follow(f.pitch,clamp(climb,-pitchMax,pitchMax)+.039*sin(t*1.49),2.37,dt);
+      f.pitch=follow(f.pitch,clamp(climb,-pitchMax,pitchMax)+.039*sin(t*1.49),urgent?8:2.37,dt);
       f.bank=follow(f.bank,-.13*f.turn+.035*sin(t*1.95),4.4,dt);
-      f.curve=follow(f.curve,.47*f.turn,5.17,dt);
+      f.curve=follow(f.curve,clamp(.47*f.turn,-1.45,1.45),burst?14:5.17,dt);
       const gait=.91+.19*sin(.85*t)+.105*sin(1.65*t+.63);
       let vel=f.speed*gait*(narrow?.78:1);
       if(f.food)vel=min(1.48,max(.56,hypot(dx,dy,dz)*.95))*(narrow?.86:1);
-      if(f.flee)vel=1.32*this.scale;
-      if(f.prey)vel=(hypot(dx,dy,dz)<3?2.85:2.12)*this.scale;
+      if(f.cover>time)vel=.18;
+      if(f.flee)vel=(burst?4.7:2.26)*this.scale;
+      if(f.prey)vel=(hypot(dx,dy,dz)<3?5.15:3.72)*this.scale;
       else vel*=1-.50*f.brake;
       if(abs(error)>1.11)vel*=closeToWall?.56:.7;
-      f.vel=follow(f.vel,vel,3.8,dt);
+      f.vel=follow(f.vel,vel,urgent?10:3.8,dt);
       f.thrust=follow(f.thrust,clamp(.37+.54*f.vel+.085*abs(f.turn),.48,1.24),3.7,dt);
       f.phase+=dt*(4.15+f.vel*4.25+abs(f.turn)*.59)*f.cadence;
       const distance=f.vel*dt;
@@ -180,8 +195,10 @@ export class Aquarium {
       f.y+=sin(f.pitch)*distance+dt*.036*sin(1.82*t);
       f.x=clamp(f.x,-W*.987,W*.987);
       f.y=clamp(f.y,-H*.837,H*.856);
-      f.z=clamp(f.z,f.type===7 ? -2.4 : -1.49,2.44);
+      f.z=clamp(f.z,f.type===7 || f.flee || f.cover>time ? -2.4 : -1.49,2.44);
     }
+    for(const f of this.fish)if(f.bitten)struggle(f,time,dt);
+    if(this.dye.length || this.fish.some(f=>f.bleedUntil>time))disperse(this,dt);
   }
   update(dt){
     if(dt<=0||!this.fish[0]?.screen)placeSchool(this.fish,this.time,this.aspect,CAMERA_Z);

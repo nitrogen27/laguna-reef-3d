@@ -64,7 +64,7 @@ export function planPasses(fish,cameraZ){
   }
   for(let i=0;i<fish.length;i++)for(let j=i+1;j<fish.length;j++){
     const a=fish[i],b=fish[j],p=a.screen,q=b.screen;
-    if(a.prey===b || b.prey===a)continue;
+    if(a.bitten || b.bitten || a.prey===b || b.prey===a)continue;
     const dx=p.x-q.x,dy=p.y-q.y,L=(p.length+q.length)*.5;
     if(abs(dx)>2.35*L||abs(dy)>1.35*L)continue;
     const sign=abs(dy)>.045*L?Math.sign(dy):(a.lane<b.lane?1:-1);
@@ -110,9 +110,16 @@ export function placeSchool(fish,time,aspect,cameraZ){
     let correction=0;
     for(let i=0;i<fish.length;i++){
       const p=fish[i].screen;
-      for(let j=i+1;j<fish.length;j++)correction=max(correction,separate(p,fish[j].screen));
+      const a=fish[i];
+      if(a.bitten)continue;
+      for(let j=i+1;j<fish.length;j++){
+        const b=fish[j];
+        if(b.bitten || a.prey===b || b.prey===a)continue;
+        correction=max(correction,separate(p,b.screen));
+      }
     }
     for(const f of fish){
+      if(f.bitten)continue;
       const p=f.screen,e=p.edge;
       const x=max(-width+min(width*.7,e[8]),min(width-min(width*.7,e[0]),p.x));
       const y=max(-4.94+e[down],min(4.94-e[up],p.y));
