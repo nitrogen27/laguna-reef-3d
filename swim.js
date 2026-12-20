@@ -1,3 +1,4 @@
+import {spawn,hunting,driftToMouth} from './hunt.js';
 import {species} from './species.js';
 import {planPasses,placeSchool} from './passing.js';
 const {sin,cos,PI,abs,min,max,hypot,atan2,exp}=Math;
@@ -15,7 +16,7 @@ export function random(){
 const depths=[.25,.78,.62,.34,.44,-.38,.08,-2.16];
 const lanes=[.25,.703,.44,.33,.52,.20,.16,.38];
 const speeds=[.63,.54,.52,.53,.69,.78,.66,.57];
-const initial=species.map((s,i)=>{
+const initial=species.slice(0,8).map((s,i)=>{
   const [x,y,d,a]=s.origin;
   const z=depths[i],L=s.length-s.body[0][0],ds=s.body[0][0]+L*28/64;
   return [i,(x+d*Math.cos(a)*ds)/1536,(y+d*Math.sin(a)*ds)/864,z,-d,L*2*halfH(z)/864,speeds[i],lanes[i]];
@@ -35,7 +36,7 @@ export class Aquarium {
       drift:random()*2*PI, cadence:1.04+random()*.2, next:0,targetZ:type===7?-1.28:(random()-.5)*2,
       targetY:lane, food:null,cooldown:0, retreat:0
     }));
-    this.food=[]; this.ripples=[]; this.time=0;
+    this.absent=[];this.food=[]; this.ripples=[]; this.time=0;
   }
   resize(aspect,first=false) {
     const old=this.aspect; this.aspect=aspect;
@@ -53,6 +54,7 @@ export class Aquarium {
     }
     for(const p of [...this.food,...this.ripples])p.x*=aspect/old;
   }
+  addPiranha(u,v){return spawn(this,u,v)}
   feed(u,v) {
     const x=(clamp(u,.08,.92)*2-1)*this.aspect*5, y=(1-clamp(v,.08,.85)*2)*5;
     this.ripples.push({x,y,age:0});
@@ -61,7 +63,7 @@ export class Aquarium {
     // the whole aquarium to an already crowded location.
     const spread=min(.7*this.scale,1.35*this.aspect);
     const center=clamp(x,-this.aspect*4.4+spread,this.aspect*4.4-spread);
-    const group=this.fish.slice().sort((a,b)=>
+    const group=this.fish.filter(f=>!f.hunter&&!f.bitten).sort((a,b)=>
       hypot(x-a.x,y-a.y,a.z*.7)-hypot(x-b.x,y-b.y,b.z*.7)).slice(0,2);
     group.sort((a,b)=>a.x-b.x);
     for(const f of this.fish)f.food=null;
@@ -86,8 +88,13 @@ export class Aquarium {
       if(p.y< -4.25 || p.age>10) p.eaten=true;
     }
     this.food=this.food.filter(p=>!p.eaten);
+    if(this.fish.some(f=>f.hunter)){
+      hunting(this);
+      if(this.fish.some(f=>!f.screen || f.born===time))placeSchool(this.fish,time,this.aspect,CAMERA_Z);
+    }
     planPasses(this.fish,CAMERA_Z);
     for(const f of this.fish) {
+      if(f.bitten){driftToMouth(f,dt);continue}
       f.cooldown-=dt;
       const t=time+f.drift;
       const H=halfH(f.z), W=H*aspect;
@@ -96,7 +103,7 @@ export class Aquarium {
       const mouthX=f.x-cos(f.yaw)*f.length*.43, mouthY=f.y+sin(f.pitch)*f.length*.43;
       const mouthZ=f.z+sin(f.yaw)*f.length*.43;
       if(f.food?.eaten) f.food=null;
-      if(this.food.length && f.cooldown<0){
+      if(!f.hunter && this.food.length && f.cooldown<0){
         let near=Infinity,item;
         for(const p of this.food) {
           if(p.eaten)continue;
@@ -123,14 +130,24 @@ export class Aquarium {
       let dx=f.dir*max(1.35,min(6,boundary-f.dir*f.x+.51));
       let dy=((1-2*f.targetY)*H+.27*sin(.66*t)+.18*cos(t*.92)-f.y);
       let dz=f.targetZ-f.z+.27*sin(.51*t);
-      if(f.food){
+      if(f.prey){
+        dx=f.prey.x-f.x;dy=f.prey.y-f.y;dz=f.prey.z-f.z;
+        if(abs(dx)>.22)f.dir=Math.sign(dx);
+      }else if(f.flee){
+        f.food=null;
+        const escape=f.x>f.flee.x?1:-1;
+        f.dir=f.x*escape>boundary?-escape:escape;
+        dx=1.65*f.dir;
+        dy=f.y-f.flee.y+(f.y>f.flee.y?.49:-.49);
+        dz=f.z-f.flee.z;
+      }else if(f.food){
         dx=f.food.x-f.x;dy=f.food.y-f.y;dz=f.food.z-f.z;
         if(abs(dx)>.55)f.dir=Math.sign(dx);
       }
       let aim=atan2(dz,-dx);
       let climb=atan2(dy,max(.47,hypot(dx,dz)))*(f.food?1:.86);
       const closeToWall=abs(f.x)>boundary;
-      const lift=clamp(f.lift,-1,1);
+      const lift=f.prey?0:clamp(f.lift,-1,1);
       climb=climb*(1-abs(lift))+.68*lift;
       if(abs(f.z)>1.94 && sin(aim)*f.z>0) aim=atan2(-f.z*.55,-dx);
       if(abs(f.x)>W-.24*f.length)aim=f.x>0?0:PI;
@@ -138,10 +155,10 @@ export class Aquarium {
       // Commit to one side during the initial half of a U-turn.
       if(abs(error)>2.38 && abs(f.turn)>.61 && f.turn*error<0)
         error+=Math.sign(f.turn)*PI*2;
-      const maxTurn=(f.food?2.45:narrow?2.02:1.81)*(1.04+(2-f.size)*.27);
+      const maxTurn=f.prey?3.6:f.flee?2.7:(f.food?2.45:narrow?2.02:1.81)*(1.04+(2-f.size)*.27);
       f.turn=follow(f.turn,clamp(error*2.68,-maxTurn,maxTurn),6.9,dt);
       f.yaw=wrap(f.yaw+f.turn*dt);
-      const pitchMax=f.food ? .79 : .46;
+      const pitchMax=f.prey?1.14:f.flee?.77:f.food ? .79 : .46;
       if(f.y>H*.77)climb=min(climb,-.34);
       if(f.y< -H*.787)climb=max(climb,.38);
       f.pitch=follow(f.pitch,clamp(climb,-pitchMax,pitchMax)+.039*sin(t*1.49),2.37,dt);
@@ -150,7 +167,9 @@ export class Aquarium {
       const gait=.91+.19*sin(.85*t)+.105*sin(1.65*t+.63);
       let vel=f.speed*gait*(narrow?.78:1);
       if(f.food)vel=min(1.48,max(.56,hypot(dx,dy,dz)*.95))*(narrow?.86:1);
-      vel*=1-.50*f.brake;
+      if(f.flee)vel=1.32*this.scale;
+      if(f.prey)vel=(hypot(dx,dy,dz)<3?2.85:2.12)*this.scale;
+      else vel*=1-.50*f.brake;
       if(abs(error)>1.11)vel*=closeToWall?.56:.7;
       f.vel=follow(f.vel,vel,3.8,dt);
       f.thrust=follow(f.thrust,clamp(.37+.54*f.vel+.085*abs(f.turn),.48,1.24),3.7,dt);

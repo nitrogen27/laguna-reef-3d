@@ -44,7 +44,7 @@ const registration=[
   [17,461,1362, 55,1358,11, 105,1392,157,1337,151,1400,0x7394d4],
   [543,970,1401, 620,1366,10, 663,1401,713,1381,714,1425,0xbbb18d]
 ];
-export const atlasWidth=1024,atlasHeight=1536;
+export const atlasWidth=1024,atlasHeight=3328/1.5;
 species.forEach((s,i)=>{
   s.body=sections[i];
   const start=s.body[0][0];
@@ -56,4 +56,14 @@ species.forEach((s,i)=>{
   const xy=(x,y)=>[(x-s.atlas[0])/sx,(y-mid)/sy];
   s.eye=[...xy(ex,ey),r/sy];
   s.fin=[...xy(ax,ay),...xy(bx,by),...xy(cx,cy),tint];
+});
+
+// Red-bellied piranha. Landmarks use the same local axes as the reef fish.
+species.push({
+  name:'Краснобрюхая пиранья',length:200,root:163,mid:0,
+  body:[[0,9,13,0],[4,-4,19,4],[12,-13,24,10],[25,-25,32,15],
+    [45,-36,43,20],[72,-43,49,22],[96,-44,48,21],[118,-36,42,18],
+    [141,-24,27,13],[156,-14,10,8],[165,-12,9,5],[175,-12,12,1]],
+  eye:[23,0,6],fin:[54,26,91,14,77,32,0xda5430],
+  box:[0,-67.5,200,67],atlas:[7,1536+514/1.5,5.04,5.04]
 });

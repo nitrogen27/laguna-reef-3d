@@ -8,7 +8,7 @@
 <link rel="preload" href="./art/specimens.webp" as="image">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body,main{height:100%;width:100%;margin:0;overflow:hidden;background:linear-gradient(#69b7f9,#278265 68%,#18383e);color:white;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body,main{height:100%;width:100%;margin:0;overflow:hidden;background:linear-gradient(#69b7f9,#278265 68%,#18383e);color:white;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none}
 main{position:fixed;inset:0;isolation:isolate;background:#000}canvas,#poster,#reef,#water-light{position:absolute;inset:0;height:100%;width:100%;display:block;pointer-events:none}
 #water-light{background:linear-gradient(#6db5fc 0%,#5ba8d5 14%,#4a95a6 32.4%,#3c8885 44%,#2f7e68 55.6%,#257450 65%,#215840 100%);will-change:opacity}
 #reef{will-change:opacity}
@@ -23,7 +23,7 @@ button:active{background:#e2faff55}svg{width:21px;height:21px;stroke:currentColo
 </style>
 </head>
 <body>
-<main id="tank" aria-label="Морской аквариум. Нажмите на воду, чтобы покормить рыбок.">
+<main id="tank" aria-label="Морской аквариум. Нажмите на воду, чтобы покормить рыбок. Правая кнопка мыши или долгое нажатие добавляет пиранью.">
   <div id="water-light" aria-hidden="true"></div>
   <img id="reef" src="./art/reef-1920.webp" srcset="./art/reef-1920.webp 1920w, ./art/reef-3840.webp 3840w"
        sizes="(max-aspect-ratio: 16/9) 177.78vh, 100vw" fetchpriority="high" alt="">
@@ -39,7 +39,7 @@ button:active{background:#e2faff55}svg{width:21px;height:21px;stroke:currentColo
     <svg viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg>
   </button>
 </nav>
-<div id="notice" hidden></div>
+<div role="status" id="notice" hidden></div>
 <script type="module" src="./main.js"></script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import {bindWater} from './gestures.js';
 import * as T from './lib/three.module.min.js';
 import {materials} from './materials.js';
 import {renderSize} from './resolution.js';
@@ -52,10 +53,9 @@ function controls(){
     if(e.code==='KeyF'&&!full.hidden)full.click();
     if(e.code==='Enter'&&!paused)aquarium.feed(.5,.3);
   });
-  tank.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary || e.button!==0)return;
-    showControls();
-    if(!paused)aquarium.feed(e.clientX/innerWidth,e.clientY/innerHeight);
+  bindWater(tank,(u,v)=>{if(!paused)aquarium.feed(u,v)},(u,v)=>{
+    if(paused)return;
+    if(!aquarium.addPiranha(u,v))message('В аквариуме уже три пираньи');
   });
 }
 function webgl(canvas,gl,atlas){
@@ -69,7 +69,8 @@ function webgl(canvas,gl,atlas){
   paint.minFilter=T.LinearMipmapLinearFilter;paint.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   const water=particles();
   scene.add(water.points);
-  for(const f of aquarium.fish)scene.add(makeFish(f,paint));
+  aquarium.mount=f=>scene.add(makeFish(f,paint));
+  for(const f of aquarium.fish)aquarium.mount(f);
   let mask;
   return {
     resize(w,h,dpr){

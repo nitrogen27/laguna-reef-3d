@@ -9,6 +9,11 @@ export function surface(w,h){
 export async function materials(){
   const atlas=new Image();
   atlas.src='./art/specimens.webp';
-  await atlas.decode();
-  return atlas;
+  const predator=new Image();
+  predator.src='./art/piranha.webp';
+  await Promise.all([atlas.decode(),predator.decode()]);
+  const sheet=surface(1536,3328);
+  sheet.drawImage(atlas,0,0);
+  sheet.drawImage(predator,0,2304);
+  return sheet.canvas;
 }

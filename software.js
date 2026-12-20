@@ -118,6 +118,7 @@ export function software(canvas,atlas,aquarium){
   const current=new Current(),paint=new T.CanvasTexture(atlas);
   for(const f of aquarium.fish)makeFish(f,paint);
   let buffer,depth,pixels,source;
+  aquarium.mount=f=>{makeFish(f,paint);prepare(f,source)};
   // Filter the atlas once for a range of viewport sizes. This limits both
   // memory use and shimmer on small fins as the animals turn.
   function prepareTexture(height){
@@ -128,7 +129,7 @@ export function software(canvas,atlas,aquarium){
     sheet.drawImage(atlas,0,0,sw,sh);
     source=sheet.getImageData(0,0,sw,sh);
     sheet.canvas.width=sheet.canvas.height=1;
-    for(const f of aquarium.fish)prepare(f,source);
+    for(const f of [...aquarium.fish,...aquarium.absent])prepare(f,source);
   }
   const bead=surface(32,32),grad=bead.createRadialGradient(16,16,1,16,16,16);
   grad.addColorStop(0,'#defafa61');grad.addColorStop(.58,'#b3e3ed9c');
