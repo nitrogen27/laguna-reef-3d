@@ -86,6 +86,12 @@ function drawModel(f,g,buffer,depth,pixels,source){
       if(B<-.00001||C<-.00001||A<-.00001)continue;
       const idx=(y-oy)*stride+(x-ox),z=v[a+2]*A+v[b+2]*B+v[c+2]*C;
       if(z<=depth[idx])continue;
+      if(f.eatenPart){
+        const m=f.raster.xmap,u=(m[index[i]]*A+m[index[i+1]]*B+m[index[i+2]]*C)/64;
+        const pos=f.raster.p;
+        const height=pos[index[i]*3+1]*A+pos[index[i+1]*3+1]*B+pos[index[i+2]*3+1]*C;
+        if((f.tail?1-u:u)+.055*sin(18*abs(height))+.014*sin(y*.28)<f.eatenPart)continue;
+      }
       const U=v[a+3]*A+v[b+3]*B+v[c+3]*C,V=v[a+4]*A+v[b+4]*B+v[c+4]*C;
       const ix=floor(U),iy=floor(V),fx=U-ix,fy=V-iy;
       const src=(iy*tw+ix)*4,below=src+tw*4;
@@ -161,7 +167,7 @@ export function software(canvas,atlas,aquarium){
     const fish=aquarium.fish.slice().sort((a,b)=>a.z-b.z);
     const split=fish.findIndex(f=>f.z>-.28);
     function draw(f){
-      if(f.z<-1.795 && f.type===7){
+      if(f.z<-1.795){
         const mapX=x=>((x/1536-.5)/windowWidth(aquarium.aspect)+.5)*w;
         g.save();g.beginPath();g.rect(0,0,w,h);g.moveTo(mapX(lip[0][0]),lip[0][1]/864*h);
         for(const [x,y] of lip)g.lineTo(mapX(x),y/864*h);

@@ -1,3 +1,4 @@
+import {plumeLayer} from "./plume.js";
 import {bindWater} from './gestures.js';
 import * as T from './lib/three.module.min.js';
 import {materials} from './materials.js';
@@ -11,7 +12,7 @@ const tank=document.querySelector('#tank'), poster=document.querySelector('#post
 const waterLight=document.querySelector('#water-light'), reef=document.querySelector('#reef');
 const nav=document.querySelector('nav'), pause=document.querySelector('#pause'),
       full=document.querySelector('#full'),notice=document.querySelector('#notice');
-let paused=false,timer,raf=0,previous=0;
+let drawPlume,paused=false,timer,raf=0,previous=0;
 const aquarium=new Aquarium();
 function showControls() {
   nav.classList.add('visible');
@@ -106,7 +107,7 @@ function frame(now){
     light(elapsed);
     aquarium.update(Math.min(.2,dt));
   }
-  view.draw();
+  view.draw();drawPlume();
   if(!paused)start();
 }
 async function init(){
@@ -115,6 +116,7 @@ async function init(){
   canvas.setAttribute('aria-hidden','true');
   light(0);
   tank.append(canvas);
+  drawPlume=plumeLayer(aquarium,tank);
   // A 4x MSAA backbuffer is costly on a high-density device. Large
   // viewports use alpha coverage in the material instead.
   const initial=renderSize(tank.clientWidth,tank.clientHeight,window.devicePixelRatio);
@@ -127,7 +129,7 @@ async function init(){
     aquarium.resize(w/h,first);
     for(const layer of [reef,poster])reefLayer(layer,w/h);
     view.resize(w,h,window.devicePixelRatio||1);previous=0;
-    aquarium.update(0);view.draw();
+    aquarium.update(0);view.draw();drawPlume();
   }
   resize(true);
   poster.hidden=true;

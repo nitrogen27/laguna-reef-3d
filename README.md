@@ -19,7 +19,7 @@ Move the pointer or tap the screen to reveal the controls. Fullscreen depends on
 
 ## Predator mode
 
-The reef starts with eight peaceful fish. Add up to three piranhas. Each picks a separate target, accelerates and lunges when it gets within reach. Nearby fish flee. A successful hunter rests for 17 seconds. Its prey returns after 12 seconds near a clear edge of the tank and has six seconds of protection. Pausing freezes all timers. Reload to return to the peaceful reef.
+The reef starts with eight peaceful fish. Add up to three piranhas. Each picks a separate target, accelerates and lunges when it gets within reach. Nearby fish bend and accelerate away, sometimes diving behind the right coral. A glancing bite lets the fish escape after 0.32 seconds with a fading trail of blood. A firm grip triggers a 2.65-second struggle with four feeding pulls. The hunter rests for four seconds. Until its previous catch returns, further bites by the same hunter always slip free. Its prey returns after 12 seconds near a clear edge of the tank and has six seconds of protection. Pausing freezes all timers. Reload to return to the peaceful reef.
 
 ## Screenshots
 
@@ -78,3 +78,8 @@ The tests cover head-on passes, feeding near the glass, viewport rotation, light
 ## Credits
 
 The application bundles [Three.js](https://threejs.org/) r180 under its [MIT license](dist/lib/three.LICENSE.txt). That license covers Three.js. The screenshots and video archive are included for reference.
+
+
+### Behavior references
+
+The burst escape draws on [reef fish fast-start observations](https://pmc.ncbi.nlm.nih.gov/articles/PMC4728351/). Tail strikes and unsuccessful bites draw on [juvenile red-bellied piranha feeding trials](https://doi.org/10.1093/iob/obad032). The mixed freshwater and marine setting, probabilities, hold duration and population controls are artistic choices. The trail uses advected, expanding dye particles.
