@@ -5,7 +5,7 @@ const range=(a,b)=>hypot(a.x-b.x,a.y-b.y,a.z-b.z);
 // relay the alarm sooner. Relays never extend the original alarm forever.
 export function alarm(tank,h){
   for(const f of tank.fish){
-    if(f.hunter||f.bitten)continue;
+    if(f.hunter||f.bitten||f.hidden)continue;
     const at=tank.time+min(.84,range(f,h)/21)+.012*f.id;
     if(!f.signal || at<f.signal.at)f.signal={at,h};
   }
@@ -15,7 +15,7 @@ export function scatter(tank,hunters){
   const t=tank.time;
   tank.panicLevel=0;
   for(const f of tank.fish){
-    if(f.hunter||f.bitten)continue;
+    if(f.hunter||f.bitten||f.hidden)continue;
     const wave=f.signal;
     if(wave && wave.at<=t){
       f.signal=null;
@@ -77,6 +77,14 @@ export function escape(tank,f,width,height,random){
 // can make the piranha overshoot before it regains steering.
 export function intercept(tank,h){
   const b=h.prey,t=tank.time,d=range(h,b)/tank.scale;
+  if(h.flank && b.bitten){
+    const offset=(b.tail?.32:-.4)*b.length;
+    return [b.x-h.x-offset*cos(b.yaw)*cos(b.pitch),b.y-h.y+offset*sin(b.pitch),b.z-h.z+offset*sin(b.yaw)*cos(b.pitch)];
+  }
+  if(h.flank){
+    const side=h.id%2?1:-1;
+    return [b.x-h.x-.65*cos(b.yaw)*b.length,b.y-h.y+side*.65*tank.scale,b.z-h.z+.65*sin(b.yaw)*b.length];
+  }
   if(h.lockUntil>t)return h.strike;
   const lead=min(.24,d*.055),step=lead*b.vel;
   const x=b.x-h.x-step*cos(b.yaw)*cos(b.pitch);

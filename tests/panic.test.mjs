@@ -41,6 +41,7 @@ for(const aspect of [16/9,393/852]){
       if(h.lockUntil>sim.time)lunges++;
       if(i<45||!h.prey)continue;
       for(const f of sim.fish){
+        if(f.hidden){assert.ok(!f.flee);continue}
         if(f.hunter||f.bitten||f.cover>sim.time)continue;
         assert.ok(f.flee);
         assert.ok(Math.abs(f.screen.x)<=5*aspect+.001 && Math.abs(f.screen.y)<=5);
