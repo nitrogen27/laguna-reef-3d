@@ -11,10 +11,15 @@ Eight tropical fish swim above a coral reef. Tap the water to feed them, or leav
 | Action | Mouse or touch | Keyboard |
 | --- | --- | --- |
 | Drop food | Click or tap the water | Enter |
+| Add a red-bellied piranha | Right-click or hold a finger still for 0.55 seconds | — |
 | Pause or resume | Use the pause button | Space |
 | Toggle fullscreen | Use the expand button | F |
 
 Move the pointer or tap the screen to reveal the controls. Fullscreen depends on browser support. The interface labels are in Russian.
+
+## Predator mode
+
+The reef starts with eight peaceful fish. Add up to three piranhas. Each picks a separate target, accelerates and lunges when it gets within reach. Nearby fish flee. A successful hunter rests for 17 seconds. Its prey returns after 12 seconds near a clear edge of the tank and has six seconds of protection. Pausing freezes all timers. Reload to return to the peaceful reef.
 
 ## Screenshots
 
