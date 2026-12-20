@@ -1,10 +1,10 @@
 # Laguna Reef 3D
 
-[**Open the live aquarium**](https://laguna-reef-3d.nitrogen2772.chatgpt.site/) · [Screenshots](docs/README.md) · [Videos](#videos) · [Run locally](#run-locally)
+[**Launch on GitHub Pages**](https://nitrogen27.github.io/laguna-reef-3d/) · [Alternate demo](https://laguna-reef-3d.nitrogen2772.chatgpt.site/) · [Screenshots](docs/README.md) · [Videos](#videos) · [Run locally](#run-locally)
 
 Eight tropical fish swim above a coral reef. Tap the water to feed them, or leave the aquarium running and watch the light fade to black and return. The scene runs in the browser with Three.js and scales up to 3840 × 2160.
 
-[![Animated preview of tropical fish swimming above the reef](docs/images/laguna.gif)](https://laguna-reef-3d.nitrogen2772.chatgpt.site/)
+[![Animated preview of tropical fish swimming above the reef](docs/images/laguna.gif)](https://nitrogen27.github.io/laguna-reef-3d/)
 
 ## Try it
 
